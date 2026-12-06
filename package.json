@@ -1,0 +1,18 @@
+{
+  "name": "recipe-nextcloud",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "openai": "^7.69.0",
+    "sharp": "^0.35.6",
+    "webdav": "^5.12.0",
+    "zod": "^4.6.7"
+  }
+}

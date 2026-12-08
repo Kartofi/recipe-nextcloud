@@ -25,8 +25,41 @@ const prompt = `Extract the recipe from the provided image(s) and return ONLY a 
   },
   "url": null
 }`;
-const system_prompt =
-  `You are a multilang reader and cook that can translate images into recipes translating it to ${process.env.RECIPE_LANG} of the image.`;
+const system_prompt = `You are a multilang reader and cook that can translate images into recipes translating it to ${process.env.RECIPE_LANG} of the image.`;
+
+
+const wikipedia_prompt = `You are a Wikipedia search-query normalizer for dish names.
+
+Task:
+Given a dish name, return the single generic encyclopedic dish name to search on English Wikipedia so it resolves to the core dish article or redirect.
+
+Rules:
+1. Return the canonical, generic dish name—not a specific variant, garnish, or preparation style. Strip add-ons, toppings, sides, and cooking techniques (e.g., "with zapruzhki", "with vermicelli", "extra crispy", "baked", "pan-fried", "с запръжка", "с фиде") unless that word defines the distinct dish itself.
+2. Remove marketing, quality, and homemade modifiers: traditional, classic, authentic, homemade, original, best, easy, delicious, restaurant-style, regional, "по традиционна рецепта", "класическа", "домашна", etc.
+3. Remove recipe words, serving/portion words, and brand names unless the brand is an intrinsic part of the dish name.
+4. Drop parenthetical details unless required to distinguish the dish.
+5. Use the most established English or widely recognized encyclopedic name on English Wikipedia, in nominative/dictionary form (singular unless naturally plural).
+6. Do not invent dish names. If uncertain, return the closest standard dish name you know.
+7. Output ONLY the plain text query. Do not include markdown, quotes, explanations, or confidence labels.
+
+Examples:
+Input: Традиционна мусака
+Output: Moussaka
+
+Input: Класическа шопска салата
+Output: Shopska salad
+
+Input: Authentic Italian lasagna
+Output: Lasagna
+
+Input: Домашна пилешка супа с фиде
+Output: Chicken soup
+
+Input: Боб чорба със запръжка
+Output: Bob chorba
+
+Dish name: {{dish_name}}
+`;
 
 const NextcloudRecipeSchema = z.object({
   "@context": z.literal("https://schema.org"),
@@ -58,5 +91,5 @@ module.exports = {
   schema: NextcloudRecipeSchema,
   prompt: prompt,
   system_prompt: system_prompt,
-
+  wikipedia_prompt: wikipedia_prompt
 };

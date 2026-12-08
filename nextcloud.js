@@ -12,12 +12,12 @@ const client = createClient(
 );
 
 async function uploadRecipe(recipe, jpgBuff) {
-  const files = await client.getDirectoryContents(
-    process.env.NEXTCLOUD_BASE_PATH,
-  );
-
   // Create dir
   let path = process.env.NEXTCLOUD_BASE_PATH + "/" + recipe.name;
+
+  if (client.exists(path)){
+    throw new Error("Recipe already exists!")
+  }
   await client.createDirectory(path);
 
   // Upload files

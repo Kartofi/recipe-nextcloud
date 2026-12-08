@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div id="recipe-upload-container">
+      <form
+        id="uploadForm"
+        action="/img-to-recipe"
+        method="post"
+        enctype="multipart/form-data"
+      >
+        <input type="file" name="uploadFile" id="" multiple />
+        <br /><br />
+        <button type="submit">Upload</button>
+      </form>
+    </div>
+
+    <a id="status-text">Upload Status</a>
+
+    <br />
+
+    <button id="test-viewer">Test load</button>
+    <div id="recipe-viewer-container">
+      <!-- Name  -->
+      <label for="recipe-viewer-name">Dish Name:</label>
+      <input type="text" id="recipe-viewer-name" />
+      <br />
+      <!-- Description  -->
+      <label for="recipe-viewer-description">Description:</label>
+      <input type="text" id="recipe-viewer-description" />
+      <br />
+      <!-- Recipe Category  -->
+      <label for="recipe-viewer-recipeCategory">Recipe Category:</label>
+      <input type="text" id="recipe-viewer-recipeCategory" />
+      <br />
+      <!-- Keywords  -->
+      <label for="recipe-viewer-keywords">Keywords:</label>
+      <input type="text" id="recipe-viewer-keywords" />
+      <br />
+      <!-- Prep Time  -->
+      <label for="recipe-viewer-prepTime">Prep Time:</label>
+      <input type="text" id="recipe-viewer-prepTime" />
+      <br />
+      <!-- Cook Time  -->
+      <label for="recipe-viewer-cookTime">Cook Time:</label>
+      <input type="text" id="recipe-viewer-cookTime" />
+      <br />
+      <!-- Total Time  -->
+      <label for="recipe-viewer-totalTime">Total Time:</label>
+      <input type="text" id="recipe-viewer-totalTime" />
+      <br />
+      <!-- Yield  -->
+      <label for="recipe-viewer-recipeYield">Yield:</label>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+        id="recipe-viewer-recipeYield"
+      />
+      <br />
+      <a>Ingredients:</a>
+      <div id="recipe-viewer-ingredients">
+        <div id="recipe-viewer-ingredient-container" data-index="0">
+          <input type="text" id="recipe-viewer-ingredient" />
+          <button id="recipe-viewer-ingredient-move-up">Move UP</button>
+          <button id="recipe-viewer-ingredient-move-down">Move DOWN</button>
+          <button id="recipe-viewer-ingredient-delete">DELETE</button>
+        </div>
+      </div>
+      <br />
+      <input type="text" id="recipe-viewer-ingredient-add-text" />
+      <button id="recipe-viewer-ingredient-add">Add</button>
+
+
+        <br />
+      <a>Instructions:</a>
+      <div id="recipe-viewer-instructions">
+        <div id="recipe-viewer-instructions-container" data-index="0">
+          <input type="text" id="recipe-viewer-instruction" />
+          <button id="recipe-viewer-instruction-move-up">Move UP</button>
+          <button id="recipe-viewer-instruction-move-down">Move DOWN</button>
+          <button id="recipe-viewer-instruction-delete">DELETE</button>
+        </div>
+      </div>
+      <br />
+      <input type="text" id="recipe-viewer-instruction-add-text" />
+      <button id="recipe-viewer-instruction-add">Add</button>
+   <br />
+      <a>Tools:</a>
+      <div id="recipe-viewer-tools">
+        <div id="recipe-viewer-tools-container" data-index="0">
+          <input type="text" id="recipe-viewer-tool" />
+          <button id="recipe-viewer-tool-move-up">Move UP</button>
+          <button id="recipe-viewer-tool-move-down">Move DOWN</button>
+          <button id="recipe-viewer-tool-delete">DELETE</button>
+        </div>
+      </div>
+      <br />
+      <input type="text" id="recipe-viewer-tool-add-text" />
+      <button id="recipe-viewer-tool-add">Add</button>
+
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
+

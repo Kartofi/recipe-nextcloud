@@ -1,113 +1,450 @@
 <!doctype html>
-<html lang="en">
+<html lang="bg">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <meta
+      name="description"
+      content="Извлечете рецепта от снимка и я качете в Nextcloud Cookbook."
+    />
+    <title>Рецепти · Nextcloud</title>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="recipe-upload-container">
-      <form
-        id="uploadForm"
-        action="/img-to-recipe"
-        method="post"
-        enctype="multipart/form-data"
-      >
-        <input type="file" name="uploadFile" id="" multiple />
-        <br /><br />
-        <button type="submit">Upload</button>
-      </form>
-    </div>
+    <main class="page">
+      <h1 class="visually-hidden">Рецепти за Nextcloud</h1>
 
-    <a id="status-text">Upload Status</a>
+      <div class="layout">
+        <div class="main-column">
+          <!-- Upload -->
+          <section class="card" aria-labelledby="upload-title">
+            <div class="card-header">
+              <div>
+                <h2 id="upload-title">Снимки на рецептата</h2>
+                <p class="card-subtitle">
+                  Качете снимки и ще извлечем рецептата автоматично.
+                </p>
+              </div>
+            </div>
 
-    <br />
+            <form
+              id="uploadForm"
+              action="/img-to-recipe"
+              method="post"
+              enctype="multipart/form-data"
+            >
+              <label class="dropzone" id="dropzone" for="recipe-images">
+                <span class="dropzone-title">Пуснете снимки тук</span>
+                <span class="dropzone-hint">
+                  или кликнете, за да изберете файлове · JPG, PNG, WEBP
+                </span>
+                <input
+                  type="file"
+                  name="uploadFile"
+                  id="recipe-images"
+                  class="visually-hidden"
+                  accept="image/*"
+                  multiple
+                />
+              </label>
 
-    <button id="test-viewer">Test load</button>
-    <div id="recipe-viewer-container">
-      <!-- Name  -->
-      <label for="recipe-viewer-name">Dish Name:</label>
-      <input type="text" id="recipe-viewer-name" />
-      <br />
-      <!-- Description  -->
-      <label for="recipe-viewer-description">Description:</label>
-      <input type="text" id="recipe-viewer-description" />
-      <br />
-      <!-- Recipe Category  -->
-      <label for="recipe-viewer-recipeCategory">Recipe Category:</label>
-      <input type="text" id="recipe-viewer-recipeCategory" />
-      <br />
-      <!-- Keywords  -->
-      <label for="recipe-viewer-keywords">Keywords:</label>
-      <input type="text" id="recipe-viewer-keywords" />
-      <br />
-      <!-- Prep Time  -->
-      <label for="recipe-viewer-prepTime">Prep Time:</label>
-      <input type="text" id="recipe-viewer-prepTime" />
-      <br />
-      <!-- Cook Time  -->
-      <label for="recipe-viewer-cookTime">Cook Time:</label>
-      <input type="text" id="recipe-viewer-cookTime" />
-      <br />
-      <!-- Total Time  -->
-      <label for="recipe-viewer-totalTime">Total Time:</label>
-      <input type="text" id="recipe-viewer-totalTime" />
-      <br />
-      <!-- Yield  -->
-      <label for="recipe-viewer-recipeYield">Yield:</label>
-      <input
-        type="number"
-        inputmode="numeric"
-        min="1"
-        step="1"
-        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-        id="recipe-viewer-recipeYield"
-      />
-      <br />
-      <a>Ingredients:</a>
-      <div id="recipe-viewer-ingredients">
-        <div id="recipe-viewer-ingredient-container" data-index="0">
-          <input type="text" id="recipe-viewer-ingredient" />
-          <button id="recipe-viewer-ingredient-move-up">Move UP</button>
-          <button id="recipe-viewer-ingredient-move-down">Move DOWN</button>
-          <button id="recipe-viewer-ingredient-delete">DELETE</button>
+              <div id="selected-files" class="file-previews" hidden></div>
+
+              <div class="upload-actions">
+                <button
+                  type="submit"
+                  id="extract-button"
+                  class="btn btn-primary"
+                  disabled
+                >
+                  Извлечи рецепта
+                </button>
+                <p
+                  id="status-text"
+                  class="status"
+                  role="status"
+                  aria-live="polite"
+                  data-tone="info"
+                >
+                  Изберете снимки, за да започнете.
+                </p>
+              </div>
+            </form>
+          </section>
+
+          <!-- Editor -->
+          <section
+            class="card editor-card"
+            id="editor-card"
+            aria-labelledby="editor-title"
+          >
+            <div class="card-header">
+              <div>
+                <h2 id="editor-title">Редактор на рецепта</h2>
+                <p class="card-subtitle">
+                  Проверете и коригирайте данните преди качване.
+                </p>
+              </div>
+              <button type="button" id="test-viewer" class="btn btn-secondary btn-sm">
+                Зареди тестова рецепта
+              </button>
+            </div>
+
+            <div id="recipe-viewer-container">
+              <div class="editor-empty" id="editor-empty">
+                Качете снимки на рецепта или заредете тестовата рецепта, за да
+                започнете.
+              </div>
+
+              <fieldset class="editor-fields" id="editor-fields" disabled>
+                <div class="editor-section">
+                  <h3 class="section-title">Основни данни</h3>
+                  <div class="form-grid">
+                    <div class="field field-full">
+                      <label for="recipe-viewer-name">Име на ястието</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-name"
+                        placeholder="Напр. Мусака"
+                      />
+                    </div>
+                    <div class="field field-full">
+                      <label for="recipe-viewer-description">Описание</label>
+                      <textarea
+                        id="recipe-viewer-description"
+                        rows="3"
+                        placeholder="Кратко описание на ястието…"
+                      ></textarea>
+                    </div>
+                    <div class="field field-span-2">
+                      <label for="recipe-viewer-recipeCategory">Категория</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-recipeCategory"
+                        placeholder="Напр. Основно ястие"
+                      />
+                    </div>
+                    <div class="field field-span-2">
+                      <label for="recipe-viewer-keywords">Ключови думи</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-keywords"
+                        placeholder="Напр. бързо, пилешко, вечеря"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-prepTime">
+                        Време за подготовка
+                      </label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-prepTime"
+                        placeholder="PT15M"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-cookTime">Време за готвене</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-cookTime"
+                        placeholder="PT30M"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-totalTime">Общо време</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-totalTime"
+                        placeholder="PT45M"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-recipeYield">Порции</label>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        step="1"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        id="recipe-viewer-recipeYield"
+                        placeholder="4"
+                      />
+                    </div>
+                  </div>
+                  <p class="helper">
+                    Времената се въвеждат във формат ISO 8601 — напр.
+                    <code>PT20M</code> за 20 минути или <code>PT1H30M</code> за
+                    1 час и 30 минути.
+                  </p>
+                </div>
+
+                <div class="editor-section">
+                  <h3 class="section-title">Съставки</h3>
+                  <div
+                    id="recipe-viewer-ingredients"
+                    class="recipe-viewer-list"
+                    data-empty="Все още няма добавени съставки."
+                  ></div>
+                  <div class="list-add">
+                    <input
+                      type="text"
+                      id="recipe-viewer-ingredient-add-text"
+                      placeholder="Напр. 500 г пилешки гърди"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      id="recipe-viewer-ingredient-add"
+                      class="btn btn-secondary btn-sm"
+                    >
+                      + Добави
+                    </button>
+                  </div>
+                </div>
+
+                <div class="editor-section">
+                  <h3 class="section-title">Приготвяне</h3>
+                  <div
+                    id="recipe-viewer-instructions"
+                    class="recipe-viewer-list"
+                    data-empty="Все още няма добавени стъпки."
+                  ></div>
+                  <div class="list-add">
+                    <input
+                      type="text"
+                      id="recipe-viewer-instruction-add-text"
+                      placeholder="Опишете следващата стъпка…"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      id="recipe-viewer-instruction-add"
+                      class="btn btn-secondary btn-sm"
+                    >
+                      + Добави
+                    </button>
+                  </div>
+                </div>
+
+                <div class="editor-section">
+                  <h3 class="section-title">Кухненски принадлежности</h3>
+                  <div
+                    id="recipe-viewer-tools"
+                    class="recipe-viewer-list"
+                    data-empty="Все още няма добавени принадлежности."
+                  ></div>
+                  <div class="list-add">
+                    <input
+                      type="text"
+                      id="recipe-viewer-tool-add-text"
+                      placeholder="Напр. Фурна, тава за печене"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      id="recipe-viewer-tool-add"
+                      class="btn btn-secondary btn-sm"
+                    >
+                      + Добави
+                    </button>
+                  </div>
+                </div>
+
+                <div class="editor-section">
+                  <h3 class="section-title">
+                    Хранителни стойности (на порция)
+                  </h3>
+                  <div
+                    id="recipe-viewer-nutrition-container"
+                    class="form-grid nutrition-grid"
+                  >
+                    <div class="field">
+                      <label for="recipe-viewer-calories">Калории</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-calories"
+                        placeholder="180 kcal"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-fatContent">Мазнини</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-fatContent"
+                        placeholder="5 g"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-carbohydrateContent">
+                        Въглехидрати
+                      </label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-carbohydrateContent"
+                        placeholder="30 g"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="recipe-viewer-proteinContent">Протеини</label>
+                      <input
+                        type="text"
+                        id="recipe-viewer-proteinContent"
+                        placeholder="3 g"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+        </div>
+
+        <aside class="sidebar">
+          <!-- Cover image -->
+          <section
+            class="card"
+            id="recipe-cover-container"
+            aria-labelledby="cover-title"
+          >
+            <div class="card-header">
+              <div>
+                <h2 id="cover-title">Изображение на рецептата</h2>
+                <p class="card-subtitle">Намерете снимка или качете своя.</p>
+              </div>
+            </div>
+
+            <figure
+              class="cover-preview"
+              id="recipe-cover-preview-container"
+            >
+              <div class="cover-placeholder">Няма избрано изображение</div>
+              <img id="recipe-cover-preview" alt="Преглед на корицата" hidden />
+              <button
+                type="button"
+                id="recipe-cover-clear"
+                class="btn-clear"
+                hidden
+              >
+                Премахни
+              </button>
+            </figure>
+
+            <div class="field">
+              <label for="recipe-cover-query">Търсене на изображение</label>
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="recipe-cover-query"
+                  autocomplete="off"
+                  placeholder="Напр. Мусака"
+                />
+                <button
+                  type="button"
+                  id="recipe-cover-search"
+                  class="btn btn-secondary"
+                >
+                  Търси
+                </button>
+              </div>
+            </div>
+
+            <label class="checkbox">
+              <input type="checkbox" id="recipe-cover-use-ai" checked />
+              <span>Оптимизирай заявката с AI</span>
+            </label>
+
+            <div class="divider"><span>или</span></div>
+
+            <label
+              class="btn btn-secondary file-button"
+              for="recipe-cover-file"
+            >
+              Изберете файл от компютъра
+            </label>
+            <input
+              type="file"
+              id="recipe-cover-file"
+              class="visually-hidden"
+              accept="image/jpeg, image/png, .jpg, .jpeg, .png"
+            />
+
+            <p
+              id="recipe-cover-status"
+              class="status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </section>
+
+          <!-- Publish -->
+          <section class="card" aria-labelledby="publish-title">
+            <div class="card-header">
+              <div>
+                <h2 id="publish-title">Качване в Nextcloud</h2>
+              </div>
+            </div>
+
+            <p class="publish-note">
+              Рецептата се запазва като папка в Nextcloud Cookbook.
+              Съществуваща рецепта със същото име не се презаписва.
+            </p>
+
+            <button
+              type="button"
+              id="recipe-upload-button"
+              class="btn btn-primary btn-lg btn-block"
+            >
+              Качване в Nextcloud
+            </button>
+            <p
+              id="recipe-upload-status"
+              class="status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <template id="recipe-viewer-list-template">
+      <div class="recipe-viewer-list-row">
+        <span class="recipe-viewer-list-index" aria-hidden="true">#</span>
+        <textarea
+          class="recipe-viewer-list-input"
+          rows="2"
+          autocomplete="off"
+        ></textarea>
+        <div class="recipe-viewer-list-actions">
+          <button
+            type="button"
+            class="icon-button recipe-viewer-list-move-up"
+            title="Премести нагоре"
+            aria-label="Премести нагоре"
+          >
+            <span aria-hidden="true">↑</span>
+          </button>
+          <button
+            type="button"
+            class="icon-button recipe-viewer-list-move-down"
+            title="Премести надолу"
+            aria-label="Премести надолу"
+          >
+            <span aria-hidden="true">↓</span>
+          </button>
+          <button
+            type="button"
+            class="icon-button icon-button-danger recipe-viewer-list-delete"
+            title="Изтрий"
+            aria-label="Изтрий"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
       </div>
-      <br />
-      <input type="text" id="recipe-viewer-ingredient-add-text" />
-      <button id="recipe-viewer-ingredient-add">Add</button>
+    </template>
 
-
-        <br />
-      <a>Instructions:</a>
-      <div id="recipe-viewer-instructions">
-        <div id="recipe-viewer-instructions-container" data-index="0">
-          <input type="text" id="recipe-viewer-instruction" />
-          <button id="recipe-viewer-instruction-move-up">Move UP</button>
-          <button id="recipe-viewer-instruction-move-down">Move DOWN</button>
-          <button id="recipe-viewer-instruction-delete">DELETE</button>
-        </div>
-      </div>
-      <br />
-      <input type="text" id="recipe-viewer-instruction-add-text" />
-      <button id="recipe-viewer-instruction-add">Add</button>
-   <br />
-      <a>Tools:</a>
-      <div id="recipe-viewer-tools">
-        <div id="recipe-viewer-tools-container" data-index="0">
-          <input type="text" id="recipe-viewer-tool" />
-          <button id="recipe-viewer-tool-move-up">Move UP</button>
-          <button id="recipe-viewer-tool-move-down">Move DOWN</button>
-          <button id="recipe-viewer-tool-delete">DELETE</button>
-        </div>
-      </div>
-      <br />
-      <input type="text" id="recipe-viewer-tool-add-text" />
-      <button id="recipe-viewer-tool-add">Add</button>
-
-    </div>
-
+    <script src="recipe_viewer.js"></script>
     <script src="main.js"></script>
   </body>
 </html>
-

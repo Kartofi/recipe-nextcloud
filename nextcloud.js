@@ -15,8 +15,9 @@ async function uploadRecipe(recipe, jpgBuff) {
   // Create dir
   let path = process.env.NEXTCLOUD_BASE_PATH + "/" + recipe.name;
 
-  if (client.exists(path)){
-    throw new Error("Recipe already exists!")
+  let path_exists = await client.exists(path)
+  if (path_exists){
+    throw new Error("Рецепта с това име вече съществува!")
   }
   await client.createDirectory(path);
 

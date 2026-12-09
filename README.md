@@ -1,4 +1,4 @@
-<img width="200px" src="ui_showcase.jpg">
+<img width="500px" src="ui_showcase.jpg">
 
 # What is this?
 This is a simple web ui that converts pictures of recipes for food into JSON which is then uploaded to nextcloud. 
